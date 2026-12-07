@@ -3,13 +3,15 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log('Extension installed');
 });
 
-// TODO: enable more intelligent tab selection
-let hotmart_player_tab = null;
-
-chrome.commands.onCommand.addListener((command) => {
+chrome.commands.onCommand.addListener(async (command) => {
   console.log(`Command received: ${command}`);
+  
+  // TODO: enable more intelligent tab selection
+  const { hotmart_player_tab } = await chrome.storage.session.get('hotmart_player_tab');
 
-  if (hotmart_player_tab === null) {
+  console.log('Current hotmart_player_tab:', hotmart_player_tab);
+
+  if (hotmart_player_tab === undefined) {
     console.log("no active hotmart_player_tab, ignoring command");
     return;
   }
@@ -33,6 +35,6 @@ chrome.commands.onCommand.addListener((command) => {
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (message.type === 'set_hotmart_player_tab') {
     console.log('Setting hotmart_player_tab to tabId:', sender.tab.id);
-    hotmart_player_tab = sender.tab.id;
+    chrome.storage.session.set({ 'hotmart_player_tab': sender.tab.id });
   }
 });
